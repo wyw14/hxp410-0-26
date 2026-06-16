@@ -1,8 +1,8 @@
 <template>
   <div class="app-container">
-    <header class="header">
-      <div class="logo">🍃 匿名忏悔室</div>
-      <nav class="nav">
+    <header class="header" :class="{ 'admin-header': isAdminRoute }">
+      <div class="logo" @click="handleLogoClick">🍃 匿名忏悔室</div>
+      <nav v-if="!isAdminRoute" class="nav">
         <router-link to="/" class="nav-link" :class="{ active: $route.path === '/' }">
           首页
         </router-link>
@@ -11,20 +11,47 @@
         </router-link>
       </nav>
     </header>
-    <main class="main">
+    <main class="main" :class="{ 'admin-main': isAdminRoute }">
       <router-view v-slot="{ Component }">
         <transition name="fade" mode="out-in">
           <component :is="Component" />
         </transition>
       </router-view>
     </main>
-    <footer class="footer">
+    <footer v-if="!isAdminRoute" class="footer">
       <p>每一个秘密都值得被宽恕 💜</p>
     </footer>
   </div>
 </template>
 
 <script setup>
+import { ref, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+const route = useRoute()
+const router = useRouter()
+
+const logoClickCount = ref(0)
+let logoClickTimer = null
+
+const isAdminRoute = computed(() => {
+  return route.path.startsWith('/admin')
+})
+
+function handleLogoClick() {
+  if (logoClickTimer) {
+    clearTimeout(logoClickTimer)
+  }
+  logoClickCount.value++
+  if (logoClickCount.value >= 5) {
+    logoClickCount.value = 0
+    router.push('/admin/login')
+    return
+  }
+  logoClickTimer = setTimeout(() => {
+    logoClickCount.value = 0
+  }, 1000)
+}
 </script>
 
 <style scoped>
@@ -87,5 +114,24 @@
   padding: 20px;
   color: rgba(255, 255, 255, 0.7);
   font-size: 14px;
+}
+
+.logo {
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s ease;
+}
+
+.logo:active {
+  transform: scale(0.95);
+}
+
+.admin-header {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.admin-main {
+  align-items: flex-start;
+  padding: 30px 20px;
 }
 </style>
